@@ -1,5 +1,7 @@
 # k8s-deploy-gate
 
+Proves: Docker and Kubernetes deployment hygiene: probes, limits, non-root and pinned tags checked before deploy. Verify in 60s: `python3 evaluate.py`.
+
 Kubernetes manifests ship with missing probes, missing resource limits, root containers or :latest tags, and nobody notices until an outage; this gate catches them offline before deploy.
 
 ## Run it in 60 seconds
