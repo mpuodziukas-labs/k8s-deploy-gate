@@ -2,6 +2,8 @@
 
 Proves: Docker and Kubernetes deployment hygiene: probes, limits, non-root and pinned tags checked before deploy. Verify in 60s: `python3 evaluate.py`.
 
+Where this fits: NIST SP 800-53 Rev. 5 families Configuration Management; System and Information Integrity (family names only, no control text claimed). Sources in SOURCES.md.
+
 Kubernetes manifests ship with missing probes, missing resource limits, root containers or :latest tags, and nobody notices until an outage; this gate catches them offline before deploy.
 
 ## Ticket
