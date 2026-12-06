@@ -17,7 +17,6 @@ Kubernetes manifests ship with missing probes, missing resource limits, root con
 | Out of scope | Cluster behaviour, Kubernetes API schema validation, probe reachability, NetworkPolicy, RBAC and image signatures (see Limitations). |
 | Owner | Michael Puodziukas, michael@puodziukas.dev |
 | Opened | 2026-10-10 |
-| Last verified | 2026-10-25, `\| planted bad fixtures caught with the named rule \| 10/10 \|` |
 | Oracle | `python3 evaluate.py`, last line `\| planted bad fixtures caught with the named rule \| 10/10 \|`; `python3 mutants.py`, last line `mutants killed 24/24` |
 | Dependencies | Runtime: Python 3 standard library only. Test: pytest. Optional smoke test: docker, kind, kubectl, curl. |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
