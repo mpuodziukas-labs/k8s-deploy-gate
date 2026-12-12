@@ -1,10 +1,12 @@
 # k8s-deploy-gate
 
-Proves: Docker and Kubernetes deployment hygiene: probes, limits, non-root and pinned tags checked before deploy. Verify in 60s: `python3 evaluate.py`.
+A static linter for Kubernetes manifests and Dockerfiles (probes, limits, non-root, pinned tags) names the planted rule on 10 of 10 planted fixtures and passes 2 of 2 good files. Command: `python3 evaluate.py`.
 
-Kubernetes manifests ship with missing probes, missing resource limits, root containers or :latest tags, and nobody notices until an outage; this gate catches them offline before deploy.
+The failure it checks for is a manifest or Dockerfile that reaches review with no probes, no resource limits, a root user or a :latest tag. On the 10 planted single-defect fixtures here the linter names the planted rule each time; it reads files offline and runs no cluster.
 
-## Run it in 60 seconds
+Spec: `SPEC.md` lists each requirement with its command and printed line; `python3 tools/spec_trace.py --table` shows which test covers which.
+
+## Running the check
 
 No docker, no cluster, no cloud account. Python 3 standard library plus pytest for the test suite.
 
@@ -34,7 +36,7 @@ Exact output of `python3 evaluate.py` (a test fails if this table drifts from th
 
 Lint a manifest yourself: `python3 manifest_lint.py k8s/deployment.yaml` (exit 0 clean, 1 findings, 2 nothing lintable found).
 
-## Optional: real cluster smoke test
+## Optional: kind cluster smoke test
 
 ```
 bash smoke-kind.sh
@@ -42,11 +44,9 @@ bash smoke-kind.sh
 
 With docker, kind, kubectl and curl installed it builds the image, creates a throwaway kind cluster, applies `k8s/`, waits for rollout and curls `/health` through the Service. Without them it prints `SKIPPED: kind not installed` and exits 0. CI runs it in a separate job on a GitHub Actions runner.
 
-## Honesty Statement
+## Limits
 
 The Results table above comes from the offline command only. The kind deploy path was not run to produce this README: it was skipped on the machine that built this repo because docker and kind are not installed there. Its only proof here is that the skip path exits 0 and says so (tested). The real deploy is exercised by the `kind` job in CI, not by anything in this table. The service and manifests are a tiny synthetic example, not production code or client data.
-
-## Limitations
 
 - The linter checks static structure. It does not run the cluster, validate against the Kubernetes API schema, or prove a probe path actually answers.
 - The YAML parser handles the subset used here (block maps and lists, scalars, comments, `---`). Anchors, multi-line strings and complex flow syntax are not supported; JSON manifests are accepted.
