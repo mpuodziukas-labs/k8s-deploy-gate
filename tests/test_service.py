@@ -18,6 +18,7 @@ def get(port, path):
         return e.code, json.loads(e.read())
 
 
+# covers: R2
 class ServiceTest(unittest.TestCase):
     def serve(self, ready=True):
         server = app.make_server(0, ready=ready)
