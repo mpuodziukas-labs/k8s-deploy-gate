@@ -34,7 +34,7 @@ No docker, no cluster, no cloud account. Python 3 standard library plus pytest f
 
 ```bash
 python3 evaluate.py
-python3 -m pip install pytest && python3 -m pytest -q
+python3 -m pip install --require-hashes -r requirements-dev.txt && python3 -m pytest -q
 ```
 
 ## Results
@@ -81,7 +81,7 @@ With docker, kind, kubectl and curl installed it builds the image, creates a thr
 | `manifest_lint.py` exits with code two | No workload document found in the file (Deployment, StatefulSet, DaemonSet, Job, ReplicaSet) or the file is unreadable | Pass a workload manifest such as `k8s/deployment.yaml` | `python3 manifest_lint.py k8s/deployment.yaml` |
 | "service tests passed" is short | `app.py` answers `/health`, `/ready` or `/api/sum` differently than `tests/test_service.py` expects | Read the failing assertion in `tests/test_service.py` and fix `app.py` or the test | `python3 evaluate.py` |
 | `mutants.py` prints a LIVE line | A rule edit that the tests do not detect, which is a gap in `tests/test_proof.py` | Add or tighten a test until that line prints RED | `python3 mutants.py` |
-| `mutants.py` prints `control FAIL` or `pattern matched` | The unmodified tests fail in the copy (for example pytest is missing), or the source line a mutant targets has moved | Run `python3 -m pip install pytest`, or update the pattern in `mutants.py` | `python3 mutants.py` |
+| `mutants.py` prints `control FAIL` or `pattern matched` | The unmodified tests fail in the copy (for example pytest is missing), or the source line a mutant targets has moved | Run `python3 -m pip install --require-hashes -r requirements-dev.txt`, or update the pattern in `mutants.py` | `python3 mutants.py` |
 | `smoke-kind.sh` prints SKIPPED | docker, kind, kubectl or curl is missing, or the docker daemon is not running | Install them, or read the result of the kind job in CI | CI log shows a line starting with PASS |
 
 ## Emergency procedure
