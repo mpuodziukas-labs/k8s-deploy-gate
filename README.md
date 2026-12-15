@@ -1,6 +1,6 @@
 # k8s-deploy-gate
 
-Proves: Docker and Kubernetes deployment hygiene: probes, limits, non-root and pinned tags checked before deploy. Verify in 60s: `python3 evaluate.py`.
+Shows: Docker and Kubernetes deployment hygiene: probes, limits, non-root and pinned tags checked before deploy. Run it in 60s: `python3 evaluate.py`.
 
 Where this fits: NIST SP 800-53 Rev. 5 families Configuration Management; System and Information Integrity (family names only, no control text claimed). Sources in SOURCES.md.
 
