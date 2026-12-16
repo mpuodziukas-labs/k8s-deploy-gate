@@ -36,24 +36,26 @@ Each requirement names the command whose output decides it. A test covers a requ
 - **R9** Every requirement in this file is covered by a tagged test and every tag names a requirement; the test command fails otherwise. Oracle: `python3 tools/spec_trace.py SPEC.md tests` prints `spec-trace: GREEN requirements covered 9/9`.
 
 ## Edge cases
-| case | expected | requirement |
-|---|---|---|
-| file with only a comment | exit 2, `NOTHING TO LINT` | R5 |
-| `runAsUser: 0` | K8S004 | R4 |
-| non-root not set | K8S004 | R4 |
-| untagged image | K8S005 | R4 |
-| Dockerfile with no `USER` | DKR001 | R4 |
-| Dockerfile `FROM` with `:latest` | DKR002 | R4 |
-| `/ready` while not ready | 503 | R2 |
+| proving command | case | expected | requirement |
+|---|---|---|---|
+| `python3 -m pytest -q tests/test_proof.py::test_empty_input_is_not_a_pass` | file with only a comment | exit 2, `NOTHING TO LINT` | R5 |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_fixture_trips_exactly_its_named_rule[K8S004-run-as-user-zero.yaml]` | `runAsUser: 0` | K8S004 | R4 |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_fixture_trips_exactly_its_named_rule[K8S004-non-root-unset.yaml]` | non-root not set | K8S004 | R4 |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_fixture_trips_exactly_its_named_rule[K8S005-untagged-image.yaml]` | untagged image | K8S005 | R4 |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_fixture_trips_exactly_its_named_rule[Dockerfile.DKR001-root]` | Dockerfile with no `USER` | DKR001 | R4 |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_fixture_trips_exactly_its_named_rule[Dockerfile.DKR002-latest]` | Dockerfile `FROM` with `:latest` | DKR002 | R4 |
+| `python3 -m pytest -q tests/test_service.py::ServiceTest::test_ready_false_is_503` | `/ready` while not ready | 503 | R2 |
 
 ## Failure modes (pre-mortem)
-| cause | check |
-|---|---|
-| a rule is disabled and the table does not change | R6 mutants |
-| the linter reads nothing and reports clean | R5 exit 2 on empty input; R1 requires nonzero counts |
-| README number drifts | R8 compares the table to the run output |
-| a fixture trips two rules or a different one | R4 requires the exact rule set |
-| the kind job in CI is the only proof of a real deploy | stated under Limits; no requirement claims it |
+| proving command | cause | check |
+|---|---|---|
+| `python3 -m pytest -q tests/test_proof.py::test_mutant_disabled_rule_is_noticed` | a rule is disabled and the table does not change | R6 mutants |
+| `python3 -m pytest -q tests/test_proof.py::test_empty_input_is_not_a_pass tests/test_proof.py::test_counts_are_nonvacuous_and_full` | the linter reads nothing and reports clean | R5 exit 2 on empty input; R1 requires nonzero counts |
+| `python3 -m pytest -q tests/test_proof.py::test_readme_matches_output` | README number drifts | R8 compares the table to the run output |
+| `python3 -m pytest -q tests/test_spec_claims.py::test_fixture_trips_exactly_its_named_rule` | a fixture trips two rules or a different one | R4 requires the exact rule set |
+
+## Not yet proved
+- The kind job in CI is the only proof of a real deploy. It is stated under Limits and no requirement claims it; no command here proves it.
 
 ## Latency budget
 `python3 evaluate.py`: under 2 seconds. `python3 -m pytest -q`: the service tests start local servers; the suite is a few seconds on a quiet machine.
