@@ -2,7 +2,8 @@
 # smoke-kind.sh: optional real deploy to a throwaway kind cluster, then curl /health through the Service.
 # Exits 0 with "SKIPPED: ..." when docker, kind or kubectl is missing. Exits nonzero on any real failure.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+here=${BASH_SOURCE[0]%/*}; [ "$here" = "${BASH_SOURCE[0]}" ] && here=.  # no dirname: works with an empty PATH
+cd "$here"
 for tool in docker kind kubectl curl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "SKIPPED: kind not installed ($tool missing)"; exit 0; }
 done

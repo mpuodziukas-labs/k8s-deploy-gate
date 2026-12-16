@@ -10,3 +10,7 @@
 
 - ci: hash-locked test dependencies (--require-hashes) and SHA-pinned actions
 - feat: add make targets and spec
+
+## 2026-12-08
+
+- Smoke script changes directory without dirname so an empty PATH works.

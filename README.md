@@ -4,7 +4,11 @@ Shows: Docker and Kubernetes deployment hygiene: probes, limits, non-root and pi
 
 Where this fits: NIST SP 800-53 Rev. 5 families Configuration Management; System and Information Integrity (family names only, no control text claimed). Sources in SOURCES.md.
 
-Kubernetes manifests ship with missing probes, missing resource limits, root containers or :latest tags, and nobody notices until an outage; this gate catches them offline before deploy.
+A static linter for Kubernetes manifests and Dockerfiles (probes, limits, non-root, pinned tags) names the planted rule on 10 of 10 planted fixtures and passes 2 of 2 good files. Command: `python3 evaluate.py`.
+
+Spec: `SPEC.md` lists each requirement with its command and printed line; `python3 tools/spec_trace.py --table` shows which test covers which.
+
+The failure it checks for is a manifest or Dockerfile that reaches review with no probes, no resource limits, a root user or a :latest tag. On the 10 planted single-defect fixtures here the linter names the planted rule each time; it reads files offline and runs no cluster.
 
 ## Ticket
 
@@ -69,7 +73,7 @@ Exact output of `python3 evaluate.py` (a test fails if this table drifts from th
 
 Lint a manifest yourself: `python3 manifest_lint.py k8s/deployment.yaml` (exit 0 clean, 1 findings, 2 nothing lintable found).
 
-## Optional: real cluster smoke test
+## Optional: kind cluster smoke test
 
 ```bash
 bash smoke-kind.sh
@@ -99,8 +103,6 @@ The gate printed PASS but production disagrees: a manifest that passed ships wit
 ## Honesty Statement
 
 The Results table above comes from the offline command only. The kind deploy path was not run to produce this README: it was skipped on the machine that built this repo because docker and kind are not installed there. Its only proof here is that the skip path exits 0 and says so (tested). The real deploy is exercised by the `kind` job in CI, not by anything in this table. The service and manifests are a tiny synthetic example, not production code or client data.
-
-## Limitations
 
 - The linter checks static structure. It does not run the cluster, validate against the Kubernetes API schema, or prove a probe path actually answers.
 - The YAML parser handles the subset used here (block maps and lists, scalars, comments, `---`). Anchors, multi-line strings and complex flow syntax are not supported; JSON manifests are accepted.
